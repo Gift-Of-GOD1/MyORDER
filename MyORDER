@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculateur de prix</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, .15);
+    }
+
+    input {
+      width: 100%;
+      font-size: 22px;
+      text-align: center;
+      padding: 10px;
+      margin-bottom: 15px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin: 5px;
+      padding: 12px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .add    { background: #0d6efd; color: #fff; }
+    .remove { background: #dc3545; color: #fff; }
+    .reset  { background: #6c757d; color: #fff; }
+
+    .price {
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Calculateur de prix</h2>
+
+    <input id="qty" value="1000" readonly>
+
+    <div>
+      <button class="add" data-delta="1000">+1K</button>
+      <button class="add" data-delta="5000">+5K</button>
+      <button class="add" data-delta="10000">+10K</button>
+      <button class="add" data-delta="50000">+50K</button>
+    </div>
+
+    <div>
+      <button class="remove" data-delta="-1000">-1K</button>
+      <button class="remove" data-delta="-5000">-5K</button>
+      <button class="remove" data-delta="-10000">-10K</button>
+    </div>
+
+    <div>
+      <button class="reset" id="reset-btn">Réinitialiser</button>
+    </div>
+
+    <div class="price" id="price"></div>
+  </div>
+
+  <script>
+    const MIN_QTY = 1000;
+    const DEFAULT_QTY = 1000;
+
+    const qtyInput = document.getElementById('qty');
+    const priceEl = document.getElementById('price');
+
+    /**
+     * Calcule le prix en fonction de la quantité.
+     * - < 1000            : tarif plancher fixe (5$)
+     * - 1000 à 100 000     : 5$ + 4$ par tranche de 1000 au-delà de la première
+     * - > 100 000          : tarif dégressif à 3$ par tranche de 1000
+     */
+    function calculatePrice(qty) {
+      if (qty < 1000) return 5;
+
+      if (qty <= 100000) {
+        return 5 + ((qty / 1000) - 1) * 4;
+      }
+
+      return 401 + ((qty - 100000) / 1000) * 3;
+    }
+
+    function updateDisplay() {
+      const qty = parseInt(qtyInput.value, 10) || MIN_QTY;
+      priceEl.textContent = `$${calculatePrice(qty).toFixed(2)} USD`;
+    }
+
+    function changeQty(delta) {
+      let qty = parseInt(qtyInput.value, 10) || MIN_QTY;
+      qty = Math.max(MIN_QTY, qty + delta);
+      qtyInput.value = qty;
+      updateDisplay();
+    }
+
+    function resetCalc() {
+      qtyInput.value = DEFAULT_QTY;
+      updateDisplay();
+    }
+
+    // Attache les événements (plus besoin d'onclick inline dans le HTML)
+    document.querySelectorAll('button[data-delta]').forEach((btn) => {
+      btn.addEventListener('click', () => changeQty(parseInt(btn.dataset.delta, 10)));
+    });
+    document.getElementById('reset-btn').addEventListener('click', resetCalc);
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
